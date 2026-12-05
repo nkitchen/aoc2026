@@ -1,0 +1,32 @@
+import aoc.
+import util.
+
+main([File|T]) =>
+    go(File).
+
+go(File) =>
+    Input = read_file_lines(File),
+    Ids = [to_integer(X) : X in Input],
+    SCounts = part1(Ids),
+    part2(SCounts),
+    true.
+
+part1(Ids) = SCounts =>
+    Counts = new_map(),
+    foreach (X in Ids)
+        Counts.put(X, 1 + Counts.get(X, 0))
+    end,
+    SCounts = sort_down(map_to_list(Counts), 2),
+    MostCommon = map(first, take(SCounts, 3)),
+    Res = prod(MostCommon),
+    printf("Part 1: %ld\n", Res),
+    true.
+    
+part2(SCounts) =>
+    RCounts = SCounts.reverse(),
+    LeastCommon = map(first, take(RCounts, 3)),
+    Res = prod(LeastCommon),
+    printf("Part 2: %ld\n", Res),
+    true.
+
+% vim: set autoindent smartindent :
