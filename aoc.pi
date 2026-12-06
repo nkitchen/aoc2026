@@ -4,6 +4,12 @@ window2([]) = [].
 window2([X]) = [].
 window2([X | Ys@[Y|T]]) = [[X, Y] | window2(Ys)].
 
+count_map(L) = M =>
+    M = new_map(),
+    foreach (X in L)
+        M.put(X, 1 + M.get(X, 0))
+    end.
+
 map_array(Func, A) = to_array(map(Func, to_list(A))).
 
 %reductions(Func, [X|T]) = reductions_acc(Func, X, T, [

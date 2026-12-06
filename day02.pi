@@ -1,0 +1,53 @@
+import aoc.
+import util.
+
+main([File|T]) =>
+    go(File).
+
+go(File) =>
+    Input = read_file_lines(File),
+    Prog = strip(first(Input)),
+    InstNum = new_map([
+         r = 1,
+         o = 2,
+         y = 3,
+         g = 4,
+         b = 5,
+         v = 6
+    ]),
+    NumProg = [InstNum.get(Inst) : Inst in Prog],
+    part1(NumProg),
+    part2(NumProg),
+    true.
+
+part1(NumProg) =>
+    Steps = map(dist, [1|NumProg], NumProg),
+    D = sum(Steps),
+    printf("Part 1: %d\n", D),
+    true.
+    
+dist(Pos, NumInst) = D =>
+    Del = (NumInst - Pos) mod 6,
+    if (Del == 0)
+        D = 6
+    else
+        D = Del
+    end.
+
+part2(NumProg) =>
+    InstCounts = count_map(NumProg),
+    D = greedy_dist(1, InstCounts, 0),
+    printf("Part 2: %d\n", D),
+    true.
+
+greedy_dist(Start, InstCounts, DistSoFar) = D =>
+    CandSteps = [(dist(Start, Inst), Inst) : Inst in InstCounts.keys(), InstCounts.get(Inst, 0) > 0],
+    if (CandSteps.length() == 0)
+        D = DistSoFar
+    else
+        (BestDist, Dest) = first(sort_down(CandSteps)),
+        InstCounts.put(Dest, InstCounts.get(Dest) - 1),
+        D = greedy_dist(Dest, InstCounts, DistSoFar + BestDist)
+    end.
+
+% vim: set autoindent smartindent shiftwidth=4 :
