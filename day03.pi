@@ -1,0 +1,60 @@
+import aoc.
+
+main([File|T]) =>
+    go(File).
+
+go(File) =>
+    Input = read_file_lines(File),
+    Grid = {to_array(Line) : Line in Input},
+    part1(Grid),
+    part2(Grid).
+
+part1(Grid) =>
+    M = length(Grid), N = length(Grid[1]),
+    TreesByRow = new_map(),
+    TreesByCol = new_map(),
+    foreach (I in 1..M, J in 1..N, Grid[I, J] == '#')
+        TreesByRow.put(I, insert_ordered(TreesByRow.get(I, []), J)),
+        TreesByCol.put(J, insert_ordered(TreesByCol.get(J, []), I))
+    end,
+    TreeSquares = 0,
+    foreach (I in TreesByRow.keys(), J in TreesByRow.get(I), JJ in TreesByRow.get(I), JJ > J)
+        S = JJ - J,
+        II = I + S,
+        if (member(II, TreesByCol.get(J)) &&
+            member(II, TreesByCol.get(JJ)))
+            TreeSquares := TreeSquares + 1
+        end
+    end,
+    printf("Part 1: %d\n", TreeSquares),
+    true.
+
+part2(Grid) =>
+    M = length(Grid), N = length(Grid[1]),
+    Trees = new_map(),
+    foreach (I in 1..M, J in 1..N, Grid[I, J] == '#')
+        Trees.put((I, J), 1)
+    end,
+    TreeSquares = 0,
+    foreach ((I, J) in Trees.keys(), (II, JJ) in Trees.keys(),
+             (I <= II && J < JJ))
+        DI = II - I,
+        DJ = JJ - J,
+        RDI = DJ,
+        RDJ = -DI,
+        RI = II + RDI,
+        RJ = JJ + RDJ,
+        RRDI = RDJ,
+        RRDJ = -RDI,
+        RRI = RI + RRDI,
+        RRJ = RJ + RRDJ,
+        if (1 <= RI, RI <= M, 1 <= RJ, RJ <= N, Grid[RI, RJ] == '#',
+            1 <= RRI, RRI <= M, 1 <= RRJ, RRJ <= N, Grid[RRI, RRJ] == '#')
+            % printf("%d,%d - %d,%d - %d,%d - %d,%d\n", I, J, II, JJ, RI, RJ, RRI, RRJ),
+            TreeSquares := TreeSquares + 1
+        end,
+    end,
+    printf("Part 2: %d\n", TreeSquares),
+    true.
+
+% vim: set autoindent smartindent shiftwidth=4 :

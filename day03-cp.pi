@@ -1,0 +1,87 @@
+import aoc.
+import cp.
+
+main([File|T]) =>
+    go(File).
+
+go(File) =>
+    Input = read_file_lines(File),
+    Grid = {to_array(Line) : Line in Input},
+    part1(Grid),
+    part2(Grid).
+
+part1(Grid) =>
+    BinGrid = {{cond(Ch == '#', 1, 0) : Ch in Row} : Row in Grid},
+    Squares = count_squares(BinGrid),
+    printf("Part 1: %d\n", Squares),
+    true.
+
+count_squares(BinGrid) = Count =>
+    M = length(BinGrid), N = length(BinGrid[1]),
+    Map = get_global_map(),
+    Map.put(count, 0),
+    (
+        I :: 1..M, II :: 1..M,
+        J :: 1..N, JJ :: 1..N,
+        I #< II,
+        J #< JJ,
+        II - I #= JJ - J,
+        NW :: 0..1,
+        NE :: 0..1,
+        SW :: 0..1,
+        SE :: 0..1,
+        matrix_element(BinGrid, I, J, NW),
+        matrix_element(BinGrid, I, JJ, NE),
+        matrix_element(BinGrid, II, J, SW),
+        matrix_element(BinGrid, II, JJ, SE),
+        NW #= 1,
+        NE #= 1,
+        SW #= 1,
+        SE #= 1,
+        solve([I, J, II, JJ, NW, NE, SW, SE]),
+        Map.put(count, 1 + Map.get(count)),
+        fail
+    ;
+        true
+    ),
+    Count = Map.get(count).
+
+part2(Grid) =>
+    BinGrid = {{cond(Ch == '#', 1, 0) : Ch in Row} : Row in Grid},
+    Squares = count_rotated_squares(BinGrid),
+    printf("Part 2: %d\n", Squares),
+    true.
+
+count_rotated_squares(BinGrid) = Count =>
+    M = length(BinGrid), N = length(BinGrid[1]),
+    Map = get_global_map(),
+    Map.put(count, 0),
+    (
+        I = new_list(4),
+        J = new_list(4),
+        I :: 1..M, J :: 1..N,
+        I[1] #<= I[2],
+        J[1] #< J[2],
+        foreach (U in 1..3)
+            V = U + 1,
+            W = cond(V == 4, 1, V + 1),
+            %DI1 = I[V] - I[U], DI2 = I[W] - I[V],
+            %DJ1 = J[V] - J[U], DJ2 = J[W] - J[V],
+            I[W] - I[V] #= J[U] - J[V],  %DI2 #= -DJ1,
+            J[W] - J[V] #= I[V] - I[U]   %DJ2 #= DI1
+        end,
+        Corner = new_list(4),
+        Corner :: 0..1,
+        foreach (U in 1..4)
+            matrix_element(BinGrid, I[U], J[U], Corner[U]),
+            Corner[U] #= 1
+        end,
+        solve([I, J, Corner]),
+        Map.put(count, 1 + Map.get(count)),
+        fail
+    ;
+        true
+    ),
+    Count = Map.get(count).
+
+% vim: set autoindent smartindent shiftwidth=4 :
