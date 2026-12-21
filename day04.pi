@@ -1,0 +1,46 @@
+import aoc.
+import util.
+
+main([File|T]) =>
+    go(File).
+
+go(File) =>
+    Barcodes = read_file_lines(File),
+    part1(Barcodes),
+    part2(Barcodes).
+
+part1(Barcodes) =>
+    M = [min_insts(Code) : Code in Barcodes],
+    S = sum(M),
+    printf("Part 1: %d\n", S),
+    true.
+
+min_insts(Code) = Best =>
+    min_insts_from(1, to_array(Code)) = Best.
+
+min_insts_from(R, Code) = R, printable(Code, Code.length, R) => true.
+min_insts_from(R, Code) = min_insts_from(R + 1, Code).
+
+% The first M characters of Code can be produced with a repeating pattern of
+% R instructions.
+printable(Code, M, R), M <= R => true.
+printable(Code, M, R), Code[M] == '?' =>
+    printable(Code, M - 1, R).
+printable(Code, M, R), Code[M] != '?' =>
+    printable(Code, M - 1, R),
+    rep_match(Code, M, R).
+
+% The character at Code[I] is consistent with a repeating pattern of length R.
+rep_match(Code, I, R), I <= R => true.
+rep_match(Code, I, R), I > R =>
+    foreach (J in (I - R)..(-R)..1, Code[J] != '?')
+        Code[J] == Code[I]
+    end.
+    
+part2(Barcodes) =>
+    Code = join(Barcodes, ""),
+    M = min_insts(Code),
+    printf("Part 2: %d\n", M),
+    true.
+
+% vim: set autoindent smartindent shiftwidth=4 :
